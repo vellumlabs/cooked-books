@@ -248,6 +248,10 @@ function finish() {
     $('#link-archive').classList.toggle('hidden', !prev);
     if (prev) $('#link-archive').href = dayHref(prev);
   }
+  // One line after the daily ledger, only once a pack is on sale and not yet loaded (nothing shows before release day).
+  const offer = inPack ? null : SHOP.find((x) => /^https:\/\//.test(x.url) && !packIds().includes(x.id));
+  $('#done-pack').classList.toggle('hidden', !offer);
+  $('#done-pack').innerHTML = offer ? `<span>Want more? <b>${escHtml(offer.title)}</b> — ${escHtml(offer.blurb)}.</span> <a href="${escHtml(offer.url)}" target="_blank" rel="noopener">Get it →</a>` : '';
   $('#pc-judge').classList.add('hidden');
   if (!finish.scrolled) { finish.scrolled = true; $('#done').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 }
@@ -296,7 +300,7 @@ function checkPack(p) {
   }
   return '';
 }
-const escHtml = (t) => String(t).replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
+function escHtml(t) { return String(t).replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`); }
 function renderPacks(msg = '') {
   const ids = packIds();
   $('#packs-list').innerHTML = ids.map((id) => {

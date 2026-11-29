@@ -12,6 +12,7 @@ Some entries in today's ledger are forged. Every entry carries a note. **Genuine
 - Works on phones and with a keyboard (arrows to move, `G` genuine, `F` forged)
 - Installable: add it to your home screen; once opened it also works offline (the ledgers a week either side of today are kept on your device)
 - No account, no tracking, no ads. Progress and streaks stay in your browser
+- Extra ledgers: [Pack 1 · Back Office](https://buy.polar.sh/polar_cl_IRbb0EwDs5l2vvWRK0tQRq9XiW6OQfCMfJNu7336LTE) — pay what you want, from $1. The daily ledger stays free <!-- pack-1 -->
 - Past ledgers: add `?d=YYYY-MM-DD` to the URL
 
 ## How it is made

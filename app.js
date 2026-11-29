@@ -27,7 +27,7 @@ const PACK_LS = 'cooked-books:pack:';
 // Packs on sale. An empty url keeps the entry hidden; scripts/set-pack-url.mjs fills it in on release day.
 // SHOP-BEGIN
 const SHOP = [
-  { id: '1', title: 'Pack 1 · Back Office', blurb: '50 new 7×7 ledgers with hints · pay what you want, from $1', url: '' },
+  { id: '1', title: 'Pack 1 · Back Office', blurb: '50 new 7×7 ledgers with hints · pay what you want, from $1', url: 'https://buy.polar.sh/polar_cl_IRbb0EwDs5l2vvWRK0tQRq9XiW6OQfCMfJNu7336LTE' },
   { id: '2', title: 'Pack 2 · Off the Books', blurb: '50 new 7×7 ledgers, forgery count not given, with hints · pay what you want, from $1', url: '' },
 ];
 // SHOP-END

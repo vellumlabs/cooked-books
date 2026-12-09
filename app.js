@@ -238,6 +238,7 @@ function finish() {
   $('#done-summary').textContent = `${P.K} forgeries found in ${elapsed()}. ` + (inPack ? `Hints: ${hintsUsed()}. Pack ${qPack}: ${packSolved(qPack)} of ${pack.puzzles.length} solved.` : `Streak: ${streak().current}.`);
   $('#done-missed').classList.toggle('hidden', G.mistakes === 0);
   $('#done-next').classList.toggle('hidden', isAway);
+  if (!isAway) tickNext();
   $('#done-today').classList.toggle('hidden', !isAway);
   if (inPack) {
     const more = qIdx < pack.puzzles.length;
@@ -254,6 +255,24 @@ function finish() {
   $('#done-pack').innerHTML = offer ? `<span>Want more? <b>${escHtml(offer.title)}</b> — ${escHtml(offer.blurb)}.</span> <a href="${escHtml(offer.url)}" target="_blank" rel="noopener">Get it →</a>` : '';
   $('#pc-judge').classList.add('hidden');
   if (!finish.scrolled) { finish.scrolled = true; $('#done').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+}
+// Live countdown to the next daily ledger (local midnight; DST-safe because it builds the date, not +24h).
+// At zero it turns into a link to the new ledger instead of reloading on its own.
+function tickNext() {
+  const el = $('#done-next');
+  const now = new Date();
+  const left = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
+  if (todayKey() !== dateKey) {
+    clearInterval(tickNext.timer); tickNext.timer = null;
+    el.innerHTML = `<a href="${location.pathname}" id="done-new">Ledger #${P.number + 1} is open →</a>`;
+    return;
+  }
+  const s = Math.max(0, Math.ceil(left / 1000));
+  const hms = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((x) => String(x).padStart(2, '0')).join(':');
+  if (!$('#done-count')) el.innerHTML = 'Next ledger in <span id="done-count" class="count"></span> <span class="muted">(midnight, your local time)</span>';
+  $('#done-count').textContent = hms;
+  $('#done-count').setAttribute('aria-label', `${Math.floor(s / 3600)} hours ${Math.floor(s / 60) % 60} minutes`);
+  if (!tickNext.timer) tickNext.timer = setInterval(tickNext, 1000);
 }
 function streak() {
   const keys = Object.keys(store.games).filter((k) => store.games[k].finishedAt).sort();

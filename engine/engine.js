@@ -58,29 +58,52 @@ function evalAll(a, idxs, forged) { // all entries in idxs are `forged`
 }
 
 const word = (k) => ['none', 'exactly one', 'exactly two', 'exactly three', 'exactly four', 'exactly five', 'exactly six', 'exactly seven', 'exactly eight'][k];
-const kind = (f) => (f ? 'forged' : 'genuine');
 const AXIS = { row: 'row', col: 'column' };
 const DIRTXT = { above: 'directly above', below: 'directly below', left: 'to the left of', right: 'to the right of' };
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const an = (w) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 
-// Each clue: { type, params, refs:[indices], text, eval(a) }
-function makeClue(n, i, type, p, geo) {
-  const r = Math.floor(i / n), c = i % n;
-  const { row, col, rowOthers, colOthers, nb4, diag, above, below } = geo;
+// Theme vocabulary. The puzzle logic (clue types, params, solver) is theme-free; only these words are themed.
+// To re-skin the game (plan: day-90 fallback "change the subject, keep the engine"), pass another vocabulary
+// to clueText/hydrate. The stored `text` in web/data and packs is LEDGER's output (tests/theme.mjs checks it).
+export const LEDGER = { one: 'entry', many: 'entries', bad: 'forged', good: 'genuine', value: 'amount' };
+
+export function clueText(type, p, V = LEDGER) {
+  const kind = (f) => (f ? V.bad : V.good);
+  const are = (k) => (k === 1 ? 'is' : 'are');
   switch (type) {
-    case 'DIR_STATUS': { const j = p.j; return { type, params: p, refs: [j], text: `The entry ${DIRTXT[p.dir]} this one is ${kind(p.forged)}.`, eval: (a) => (a[j] === undefined ? undefined : a[j] === p.forged) }; }
-    case 'DIR_SAME': { const j = p.j; return { type, params: p, refs: [i, j], text: p.same ? `The entry ${DIRTXT[p.dir]} this one is the same kind as this one.` : `The entry ${DIRTXT[p.dir]} this one is a different kind from this one.`, eval: (a) => (a[j] === undefined || a[i] === undefined ? undefined : (a[i] === a[j]) === p.same) }; }
-    case 'LINE_COUNT': { const idxs = p.axis === 'row' ? row : col; return { type, params: p, refs: idxs, text: `${cap(word(p.k))} of the entries in this ${AXIS[p.axis]} ${p.k === 1 ? 'is' : 'are'} forged.`, eval: (a) => evalExact(a, idxs, p.k) }; }
-    case 'LINE_PARITY': { const idxs = p.axis === 'row' ? row : col; return { type, params: p, refs: idxs, text: `An ${p.even ? 'even' : 'odd'} number of entries in this ${AXIS[p.axis]} are forged.`, eval: (a) => evalParity(a, idxs, p.even) }; }
-    case 'NEIGH_COUNT': return { type, params: p, refs: nb4, text: `${cap(word(p.k))} of the entries touching this one (up, down, left, right) ${p.k === 1 ? 'is' : 'are'} forged.`, eval: (a) => evalExact(a, nb4, p.k) };
-    case 'DIAG_COUNT': return { type, params: p, refs: diag, text: `${cap(word(p.k))} of the entries diagonal to this one ${p.k === 1 ? 'is' : 'are'} forged.`, eval: (a) => evalExact(a, diag, p.k) };
-    case 'OTHERS_ALL': { const idxs = p.axis === 'row' ? rowOthers : colOthers; return { type, params: p, refs: idxs, text: `Every other entry in this ${AXIS[p.axis]} is ${kind(p.forged)}.`, eval: (a) => evalAll(a, idxs, p.forged) }; }
-    case 'SEG_COUNT': { const idxs = p.side === 'above' ? above : below; return { type, params: p, refs: idxs, text: `${cap(word(p.k))} of the entries ${p.side} this one in this column ${p.k === 1 ? 'is' : 'are'} forged.`, eval: (a) => evalExact(a, idxs, p.k) }; }
-    case 'EXTREME': { const j = p.j; return { type, params: p, refs: [j], text: `The ${p.max ? 'largest' : 'smallest'} amount in this ${AXIS[p.axis]} belongs to a ${kind(p.forged)} entry.`, eval: (a) => (a[j] === undefined ? undefined : a[j] === p.forged) }; }
-    case 'CORNERS': return { type, params: p, refs: p.idxs, text: `${cap(word(p.k))} of the four corner entries ${p.k === 1 ? 'is' : 'are'} forged.`, eval: (a) => evalExact(a, p.idxs, p.k) };
+    case 'DIR_STATUS': return `The ${V.one} ${DIRTXT[p.dir]} this one is ${kind(p.forged)}.`;
+    case 'DIR_SAME': return p.same ? `The ${V.one} ${DIRTXT[p.dir]} this one is the same kind as this one.` : `The ${V.one} ${DIRTXT[p.dir]} this one is a different kind from this one.`;
+    case 'LINE_COUNT': return `${cap(word(p.k))} of the ${V.many} in this ${AXIS[p.axis]} ${are(p.k)} ${V.bad}.`;
+    case 'LINE_PARITY': return `An ${p.even ? 'even' : 'odd'} number of ${V.many} in this ${AXIS[p.axis]} are ${V.bad}.`;
+    case 'NEIGH_COUNT': return `${cap(word(p.k))} of the ${V.many} touching this one (up, down, left, right) ${are(p.k)} ${V.bad}.`;
+    case 'DIAG_COUNT': return `${cap(word(p.k))} of the ${V.many} diagonal to this one ${are(p.k)} ${V.bad}.`;
+    case 'OTHERS_ALL': return `Every other ${V.one} in this ${AXIS[p.axis]} is ${kind(p.forged)}.`;
+    case 'SEG_COUNT': return `${cap(word(p.k))} of the ${V.many} ${p.side} this one in this column ${are(p.k)} ${V.bad}.`;
+    case 'EXTREME': return `The ${p.max ? 'largest' : 'smallest'} ${V.value} in this ${AXIS[p.axis]} belongs to ${an(kind(p.forged))} ${V.one}.`;
+    case 'CORNERS': return `${cap(word(p.k))} of the four corner ${V.many} ${are(p.k)} ${V.bad}.`;
     default: throw new Error('unknown clue ' + type);
   }
 }
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Each clue: { type, params, refs:[indices], text, eval(a) }
+function makeClue(n, i, type, p, geo, V = LEDGER) {
+  const { row, col, rowOthers, colOthers, nb4, diag, above, below } = geo;
+  const C = (refs, ev) => ({ type, params: p, refs, text: clueText(type, p, V), eval: ev });
+  switch (type) {
+    case 'DIR_STATUS': { const j = p.j; return C([j], (a) => (a[j] === undefined ? undefined : a[j] === p.forged)); }
+    case 'DIR_SAME': { const j = p.j; return C([i, j], (a) => (a[j] === undefined || a[i] === undefined ? undefined : (a[i] === a[j]) === p.same)); }
+    case 'LINE_COUNT': { const idxs = p.axis === 'row' ? row : col; return C(idxs, (a) => evalExact(a, idxs, p.k)); }
+    case 'LINE_PARITY': { const idxs = p.axis === 'row' ? row : col; return C(idxs, (a) => evalParity(a, idxs, p.even)); }
+    case 'NEIGH_COUNT': return C(nb4, (a) => evalExact(a, nb4, p.k));
+    case 'DIAG_COUNT': return C(diag, (a) => evalExact(a, diag, p.k));
+    case 'OTHERS_ALL': { const idxs = p.axis === 'row' ? rowOthers : colOthers; return C(idxs, (a) => evalAll(a, idxs, p.forged)); }
+    case 'SEG_COUNT': { const idxs = p.side === 'above' ? above : below; return C(idxs, (a) => evalExact(a, idxs, p.k)); }
+    case 'EXTREME': { const j = p.j; return C([j], (a) => (a[j] === undefined ? undefined : a[j] === p.forged)); }
+    case 'CORNERS': return C(p.idxs, (a) => evalExact(a, p.idxs, p.k));
+    default: throw new Error('unknown clue ' + type);
+  }
+}
 
 function geometry(n, i, amounts) {
   const r = Math.floor(i / n), c = i % n;
@@ -277,10 +300,10 @@ export function generate(seedStr, n, target = {}) {
 }
 
 // Rebuild clue eval functions from a serialized puzzle (for the UI, which gets plain JSON).
-export function hydrate(puzzle) {
-  const { n } = puzzle; const N = n * n; const corners = [0, n - 1, N - n, N - 1];
+export function hydrate(puzzle, V = LEDGER) {
+  const { n } = puzzle;
   const amounts = puzzle.cells.map((c) => c.amount);
-  return { ...puzzle, cells: puzzle.cells.map((c, i) => ({ ...c, clue: makeClue(n, i, c.clue.type, c.clue.params, geometry(n, i, amounts)) })) };
+  return { ...puzzle, cells: puzzle.cells.map((c, i) => ({ ...c, clue: makeClue(n, i, c.clue.type, c.clue.params, geometry(n, i, amounts), V) })) };
 }
 
 // ---------- daily schedule ----------

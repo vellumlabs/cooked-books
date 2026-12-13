@@ -1,6 +1,6 @@
 // Offline support. Network first, so a new release is never hidden by the cache; the cache only answers when the network fails.
 const CACHE = 'cooked-books-v1';
-const SHELL = ['./', './style.css', './app.js', './engine/engine.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const SHELL = ['./', './style.css', './app.js', './theme.js', './engine/engine.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('cooked-books-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

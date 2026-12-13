@@ -1,6 +1,8 @@
 // Cooked Books — UI. Loads today's precomputed puzzle (data/YYYY-MM-DD.json) or generates it on-device.
 // Packs (?pack=ID&i=N) are extra ledgers from a pack file the player loads; they live in localStorage, apart from daily stats.
-import { hydrate, daily, cellName, EPOCH, findHint } from './engine/engine.js';
+import { hydrate as hydrateWith, daily, cellName, EPOCH, findHint } from './engine/engine.js';
+import { UI } from './theme.js';
+const hydrate = (q) => hydrateWith(q, UI.vocab);
 
 const $ = (s) => document.querySelector(s);
 const COLS = 'ABCDEFGH';
@@ -75,7 +77,7 @@ function render() {
   // Pack rule "Unknown count" (puzzle.hideCount): the forgery count stays hidden until every entry is judged
   const kHidden = !!P.hideCount && Object.keys(G.judged).length < N;
   $('#k-total').textContent = kHidden ? '?' : P.K;
-  $('#k-total').title = kHidden ? 'The number of forgeries is not given in this ledger' : '';
+  $('#k-total').title = kHidden ? UI.countHidden : '';
   let found = 0; for (const i in G.judged) if (P.cells[i].forged) found++;
   $('#k-found').textContent = found;
   $('#mistakes').textContent = G.mistakes;
@@ -99,8 +101,8 @@ function render() {
     el.classList.toggle('wrong-once', !!G.wrong[i]);
     el.classList.toggle('selected', i === selected);
     el.classList.toggle('why', !!hintNow && hintNow.notes.includes(i));
-    el.querySelector('.stamp').innerHTML = j ? `<span>${c.forged ? 'FORGED' : 'OK'}</span>` : '';
-    el.setAttribute('aria-label', `${cellName(n, i)}, $${c.amount}${j ? (c.forged ? ', forged' : ', genuine') : ', not audited'}`);
+    el.querySelector('.stamp').innerHTML = j ? `<span>${c.forged ? UI.stamp.bad : UI.stamp.good}</span>` : '';
+    el.setAttribute('aria-label', `${cellName(n, i)}, ${UI.value(c.amount)}${j ? (c.forged ? ', ' + UI.aria.bad : ', ' + UI.aria.good) : ', ' + UI.aria.open}`);
     let dot = el.querySelector('.note-dot'); if (j && !dot) { dot = document.createElement('span'); dot.className = 'note-dot'; el.appendChild(dot); } if (!j && dot) dot.remove();
   }
   board.classList.toggle('finished', !!G.finishedAt || Object.keys(G.judged).length === N);
@@ -126,10 +128,10 @@ function renderPanel() {
   $('#pc-name').textContent = cellName(P.n, selected);
   $('#pc-amount').textContent = c.amount.toLocaleString('en-US');
   const st = $('#pc-status'); st.className = 'pc-status ' + (j ? (c.forged ? 'forged' : 'genuine') : '');
-  st.textContent = j ? (c.forged ? 'FORGED' : 'GENUINE') : 'not audited';
+  st.textContent = j ? (c.forged ? UI.status.bad : UI.status.good) : UI.status.open;
   const note = $('#pc-note');
-  if (j) { note.className = 'pc-note'; note.innerHTML = `“${c.clue.text}” <span class="${c.forged ? 'lie' : 'truth'}">${c.forged ? '— a lie' : '— true'}</span>`; }
-  else { note.className = 'pc-note sealed'; note.textContent = 'Note sealed until audited.'; }
+  if (j) { note.className = 'pc-note'; note.innerHTML = `“${c.clue.text}” <span class="${c.forged ? 'lie' : 'truth'}">${c.forged ? UI.verdict.lie : UI.verdict.truth}</span>`; }
+  else { note.className = 'pc-note sealed'; note.textContent = UI.sealed; }
   $('#pc-judge').classList.toggle('hidden', !!j);
   $('#pc-hint').classList.toggle('hidden', !(j && hintShown === selected));
   highlightRefs(selected);
@@ -179,8 +181,8 @@ function renderHint() {
   if (hintNow) {
     const who = hintNow.notes.map((j) => cellName(P.n, j));
     const from = who.length ? `the note${who.length > 1 ? 's' : ''} of ${who.length > 1 ? who.slice(0, -1).join(', ') + ' and ' + who.at(-1) : who[0]}` : '';
-    msg.innerHTML = `<b>${cellName(P.n, hintNow.cell)}</b> can be proven now from ${from}${from && hintNow.count ? ' and ' : ''}${hintNow.count ? `the forgery count (${P.K})` : ''}.${who.length ? ` ${who.length > 1 ? 'Those notes are' : 'That note is'} marked in amber.` : ''}`;
-  } else msg.textContent = used ? `Hints used: ${used}.` : 'Stuck? A hint shows an entry you can prove next and the notes that prove it. Hints are counted in your result.';
+    msg.innerHTML = `<b>${cellName(P.n, hintNow.cell)}</b> can be proven now from ${from}${from && hintNow.count ? ' and ' : ''}${hintNow.count ? UI.hintCount(P.K) : ''}.${who.length ? ` ${who.length > 1 ? 'Those notes are' : 'That note is'} marked in amber.` : ''}`;
+  } else msg.textContent = used ? `Hints used: ${used}.` : UI.hintIntro;
 }
 
 function judge(forged) {
@@ -226,16 +228,16 @@ function shareUrl() {
 }
 function shareText() {
   const url = shareUrl();
-  const title = inPack ? `Cooked Books Pack ${qPack} · ${qIdx}/${pack.puzzles.length}` : `Cooked Books #${P.number}${isArchive ? ' (archive)' : ''}`;
+  const title = inPack ? `${UI.name} Pack ${qPack} · ${qIdx}/${pack.puzzles.length}` : `${UI.name} #${P.number}${isArchive ? ' (archive)' : ''}`;
   const hints = hintsUsed() ? ` · ${hintsUsed()} hint${hintsUsed() === 1 ? '' : 's'}` : '';
-  return `${title} — ${G.mistakes === 0 ? 'clean audit ✓' : `${G.mistakes} mistake${G.mistakes === 1 ? '' : 's'}`}${hints} · ${elapsed()}\n${emojiGrid()}\n${url}`;
+  return `${title} — ${G.mistakes === 0 ? UI.clean : UI.mistakes(G.mistakes)}${hints} · ${elapsed()}\n${emojiGrid()}\n${url}`;
 }
 function finish() {
   if (!G.finishedAt) { G.finishedAt = Date.now(); save(store); }
   $('#done').classList.remove('hidden');
-  $('#done-title').textContent = G.mistakes === 0 ? 'Clean audit.' : `Audit complete — ${G.mistakes} mistake${G.mistakes === 1 ? '' : 's'}.`;
+  $('#done-title').textContent = UI.doneTitle(G.mistakes);
   $('#share-grid').textContent = emojiGrid();
-  $('#done-summary').textContent = `${P.K} forgeries found in ${elapsed()}. ` + (inPack ? `Hints: ${hintsUsed()}. Pack ${qPack}: ${packSolved(qPack)} of ${pack.puzzles.length} solved.` : `Streak: ${streak().current}.`);
+  $('#done-summary').textContent = `${UI.found(P.K)} in ${elapsed()}. ` + (inPack ? `Hints: ${hintsUsed()}. Pack ${qPack}: ${packSolved(qPack)} of ${pack.puzzles.length} solved.` : `Streak: ${streak().current}.`);
   $('#done-missed').classList.toggle('hidden', G.mistakes === 0);
   $('#done-next').classList.toggle('hidden', isAway);
   if (!isAway) tickNext();
@@ -243,7 +245,7 @@ function finish() {
   if (inPack) {
     const more = qIdx < pack.puzzles.length;
     $('#link-archive').classList.toggle('hidden', !more);
-    if (more) { $('#link-archive').href = packHref(qPack, qIdx + 1); $('#link-archive').textContent = 'Next pack ledger →'; }
+    if (more) { $('#link-archive').href = packHref(qPack, qIdx + 1); $('#link-archive').textContent = UI.nextPack; }
   } else {
     const prev = dateKey > EPOCH ? addDays(dateKey, -1) : null;
     $('#link-archive').classList.toggle('hidden', !prev);
@@ -264,12 +266,12 @@ function tickNext() {
   const left = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
   if (todayKey() !== dateKey) {
     clearInterval(tickNext.timer); tickNext.timer = null;
-    el.innerHTML = `<a href="${location.pathname}" id="done-new">Ledger #${P.number + 1} is open →</a>`;
+    el.innerHTML = `<a href="${location.pathname}" id="done-new">${UI.newDaily(P.number + 1)}</a>`;
     return;
   }
   const s = Math.max(0, Math.ceil(left / 1000));
   const hms = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((x) => String(x).padStart(2, '0')).join(':');
-  if (!$('#done-count')) el.innerHTML = 'Next ledger in <span id="done-count" class="count"></span> <span class="muted">(midnight, your local time)</span>';
+  if (!$('#done-count')) el.innerHTML = `${UI.nextDaily} <span id="done-count" class="count"></span> <span class="muted">(midnight, your local time)</span>`;
   $('#done-count').textContent = hms;
   $('#done-count').setAttribute('aria-label', `${Math.floor(s / 3600)} hours ${Math.floor(s / 60) % 60} minutes`);
   if (!tickNext.timer) tickNext.timer = setInterval(tickNext, 1000);
@@ -310,12 +312,12 @@ const packSolved = (id) => Object.entries(store.packGames || {}).filter(([k, g])
 // A pack file: { format: 'cooked-books-pack', id, title, puzzles: [puzzle JSON, same shape as data/*.json] }.
 // Every note is checked against the stored answer so a damaged file can't load an unsolvable ledger.
 function checkPack(p) {
-  if (!p || p.format !== 'cooked-books-pack' || !/^\d+$/.test(String(p.id)) || !Array.isArray(p.puzzles) || !p.puzzles.length) return 'This is not a Cooked Books pack file.';
+  if (!p || p.format !== 'cooked-books-pack' || !/^\d+$/.test(String(p.id)) || !Array.isArray(p.puzzles) || !p.puzzles.length) return UI.packNotOurs;
   for (const [k, q] of p.puzzles.entries()) {
     try {
       const h = hydrate(q); const a = h.cells.map((c) => c.forged);
       if (!(h.n >= 3 && h.n <= 8 && h.cells.length === h.n * h.n && a.filter(Boolean).length === h.K && h.cells.every((c) => c.clue && c.clue.eval(a) === !c.forged))) throw 0;
-    } catch { return `Ledger ${k + 1} in this pack is damaged.`; }
+    } catch { return UI.packDamaged(k + 1); }
   }
   return '';
 }
@@ -327,7 +329,7 @@ function renderPacks(msg = '') {
     const n = p.puzzles.length, solved = packSolved(id);
     let next = 1; while (next <= n && store.packGames?.[`${id}:${next}`]?.finishedAt) next++;
     const esc = escHtml(p.title || `Pack ${id}`);
-    const rule = p.puzzles.some((q) => q && q.hideCount) ? ' · forgery count not given' : '';
+    const rule = p.puzzles.some((q) => q && q.hideCount) ? UI.packRule : '';
     return `<li><b>${esc}</b> <span class="small">${solved} / ${n} solved${rule}</span> <a href="${packHref(id, next > n ? 1 : next)}">${solved ? (next > n ? 'Replay' : 'Continue') : 'Start'} →</a></li>`;
   }).join('');
   $('#packs-none').classList.toggle('hidden', ids.length > 0);
@@ -345,7 +347,7 @@ async function importPack(file) {
   if (err) { renderPacks(err); return; }
   try { localStorage.setItem(PACK_LS + p.id, JSON.stringify({ format: p.format, id: p.id, title: p.title, puzzles: p.puzzles })); }
   catch { renderPacks('Your browser refused to store the pack (storage full or disabled).'); return; }
-  renderPacks(`Loaded “${p.title || `Pack ${p.id}`}” — ${p.puzzles.length} ledgers.`);
+  renderPacks(UI.packLoaded(p.title || `Pack ${p.id}`, p.puzzles.length));
 }
 
 function recordShare() { store.shares = (store.shares || 0) + 1; save(store); }
@@ -381,12 +383,18 @@ function renderNav() {
   if (inPack) {
     prev.hidden = qIdx <= 1; if (!prev.hidden) prev.href = packHref(qPack, qIdx - 1);
     next.hidden = qIdx >= pack.puzzles.length; if (!next.hidden) next.href = packHref(qPack, qIdx + 1);
-    prev.title = 'Previous pack ledger ( [ )'; next.title = 'Next pack ledger ( ] )';
+    prev.title = UI.navPack.prev; next.title = UI.navPack.next;
     return;
   }
   prev.hidden = dateKey <= EPOCH; if (!prev.hidden) prev.href = dayHref(addDays(dateKey, -1));
   next.hidden = !isArchive; if (!next.hidden) next.href = dayHref(addDays(dateKey, 1));
 }
+
+// in-play copy from the theme (index.html carries the same words for no-JS readers and search)
+for (const el of document.querySelectorAll('[data-ui]')) el.textContent = UI.screen[el.dataset.ui];
+for (const el of document.querySelectorAll('[data-ui-html]')) el.innerHTML = UI.screen[el.dataset.uiHtml];
+for (const el of document.querySelectorAll('[data-ui-title]')) el.title = UI.screen[el.dataset.uiTitle];
+for (const el of document.querySelectorAll('[data-ui-aria]')) el.setAttribute('aria-label', UI.screen[el.dataset.uiAria]);
 
 (async () => {
   renderNav();
@@ -394,7 +402,7 @@ function renderNav() {
   initGame();
   render();
   if (!store.seenHelp) { store.seenHelp = true; save(store); $('#dlg-help').showModal(); }
-  else if (packMissing) openPacks(`${pack ? `Pack ${qPack} has no ledger ${params.get('i')}` : 'That pack isn\'t loaded on this device'}. Load its pack file below, or pick a loaded pack.`);
+  else if (packMissing) openPacks(`${pack ? UI.packNoSuch(qPack, params.get('i')) : 'That pack isn\'t loaded on this device'}. Load its pack file below, or pick a loaded pack.`);
   // Offline: register the service worker (not when embedded, e.g. on itch.io) and keep the ledgers a week either side of today in its cache (one request a day once filled)
   if ('serviceWorker' in navigator && window.top === window) {
     try {

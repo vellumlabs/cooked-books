@@ -29,11 +29,11 @@
 <body>
 <header class="top">
   <div class="brand">
-    <h1>Cooked Books</h1>
+    <h1 data-ui="name">Cooked Books</h1>
     <nav class="sub day-nav" aria-label="Other days">
-      <a id="nav-prev" class="nav-arrow" href="#" title="Previous ledger ( [ )" aria-label="Previous ledger" hidden>‹</a>
+      <a id="nav-prev" class="nav-arrow" href="#" title="Previous ledger ( [ )" aria-label="Previous ledger" data-ui-title="navPrevTitle" data-ui-aria="navPrev" hidden>‹</a>
       <span><span id="puzzle-no">#—</span> · <span id="puzzle-date">—</span> <span id="archive-tag" class="archive-tag hidden">archive</span></span>
-      <a id="nav-next" class="nav-arrow" href="#" title="Next ledger ( ] )" aria-label="Next ledger" hidden>›</a>
+      <a id="nav-next" class="nav-arrow" href="#" title="Next ledger ( ] )" aria-label="Next ledger" data-ui-title="navNextTitle" data-ui-aria="navNext" hidden>›</a>
     </nav>
   </div>
   <div class="actions">
@@ -45,11 +45,11 @@
 <main>
 <noscript><p class="noscript">Cooked Books is a daily logic puzzle: some entries in a ledger are forged, genuine entries tell the truth and forged entries lie, and you prove every forgery by logic alone. It needs JavaScript to run. The source is on <a href="https://github.com/vellumlabs/cooked-books">GitHub</a>.</p></noscript>
   <section class="status">
-    <div><b id="k-total">—</b> forged in this ledger</div>
+    <div><b id="k-total">—</b> <span data-ui="kLabel">forged in this ledger</span></div>
     <div>found <b id="k-found">0</b> · mistakes <b id="mistakes">0</b></div>
   </section>
 
-  <section class="ledger" id="ledger" aria-label="Ledger">
+  <section class="ledger" id="ledger" aria-label="Ledger" data-ui-aria="board">
     <div class="board-wrap">
       <div class="col-labels" id="col-labels"></div>
       <div class="row-labels" id="row-labels"></div>
@@ -58,7 +58,7 @@
   </section>
 
   <section class="panel" id="panel">
-    <div class="panel-empty" id="panel-empty">Tap an entry. Audited entries show their note. Genuine entries tell the truth, forged ones lie.</div>
+    <div class="panel-empty" id="panel-empty" data-ui="panelEmpty">Tap an entry. Audited entries show their note. Genuine entries tell the truth, forged ones lie.</div>
     <div class="panel-cell hidden" id="panel-cell">
       <div class="pc-head">
         <span class="pc-name" id="pc-name">A1</span>
@@ -66,10 +66,10 @@
         <span class="pc-status" id="pc-status"></span>
       </div>
       <div class="pc-note" id="pc-note"></div>
-      <div class="pc-hint hidden" id="pc-hint" role="note"><span>The entries this note talks about are outlined in <b class="sel">blue</b> on the ledger.</span> <button id="btn-hint-ok" class="link">Got it</button></div>
+      <div class="pc-hint hidden" id="pc-hint" role="note"><span data-ui-html="refHint">The entries this note talks about are outlined in <b class="sel">blue</b> on the ledger.</span> <button id="btn-hint-ok" class="link">Got it</button></div>
       <div class="pc-judge" id="pc-judge">
-        <button class="judge genuine" id="btn-genuine">Genuine <kbd>G</kbd></button>
-        <button class="judge forged" id="btn-forged">Forged <kbd>F</kbd></button>
+        <button class="judge genuine" id="btn-genuine"><span data-ui="judgeGood">Genuine</span> <kbd>G</kbd></button>
+        <button class="judge forged" id="btn-forged"><span data-ui="judgeBad">Forged</span> <kbd>F</kbd></button>
       </div>
     </div>
   </section>
@@ -80,13 +80,13 @@
     <h2 id="done-title">Audit complete</h2>
     <pre id="share-grid" class="share-grid"></pre>
     <div class="done-row"><span id="done-summary"></span></div>
-    <div class="done-row small hidden" id="done-missed"><span class="missed-key" aria-hidden="true"></span> Dashed frames on the board mark the entries you misjudged.</div>
+    <div class="done-row small hidden" id="done-missed"><span class="missed-key" aria-hidden="true"></span> <span data-ui="missedKey">Dashed frames on the board mark the entries you misjudged.</span></div>
     <div class="done-row">
       <button id="btn-share" class="primary">Share result</button>
       <button id="btn-copy">Copy</button>
     </div>
     <div class="done-row small done-pack hidden" id="done-pack"></div>
-    <div class="done-row small"><span id="done-next">Next ledger at midnight (your local time).</span> <a href="./" id="done-today" class="hidden">Today's ledger →</a> <a href="#" id="link-archive">← Previous ledger</a> <a href="#" class="link-packs">Puzzle packs</a></div>
+    <div class="done-row small"><span id="done-next">Next ledger at midnight (your local time).</span> <a href="./" id="done-today" class="hidden" data-ui="today">Today's ledger →</a> <a href="#" id="link-archive" data-ui="prevDaily">← Previous ledger</a> <a href="#" class="link-packs">Puzzle packs</a></div>
   </section>
 
   <section class="notes">

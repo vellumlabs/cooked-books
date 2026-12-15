@@ -362,7 +362,18 @@ $('#btn-hint').addEventListener('click', askHint);
 for (const el of document.querySelectorAll('.link-packs')) el.addEventListener('click', (e) => { e.preventDefault(); document.querySelector('dialog[open]')?.close(); openPacks(); });
 $('#pack-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) importPack(f); e.target.value = ''; });
 $('#btn-help').addEventListener('click', () => $('#dlg-help').showModal());
-$('#btn-stats').addEventListener('click', () => { const s = streak(); $('#st-played').textContent = s.played; $('#st-perfect').textContent = s.perfect; $('#st-streak').textContent = s.current; $('#st-best').textContent = s.best; $('#dlg-stats').showModal(); });
+// Mistakes per solve (2026-12-15): Wordle's guess distribution, with mistakes as the "guesses". Daily and archive solves, not packs.
+// Buckets 0..4 and 5+; the bar of the daily ledger on screen (if solved) is highlighted.
+function distribution() {
+  const counts = [0, 0, 0, 0, 0, 0];
+  for (const g of Object.values(store.games)) if (g.finishedAt) counts[Math.min(5, g.mistakes | 0)]++;
+  const max = Math.max(...counts);
+  const el = $('#st-dist');
+  if (!max) return;
+  const now = !inPack && G && G.finishedAt && store.games[dateKey] === G ? Math.min(5, G.mistakes | 0) : -1;
+  el.innerHTML = counts.map((c, i) => `<div class="row${i === now ? ' now' : ''}" role="listitem" aria-label="${i === 5 ? '5 or more mistakes' : i === 1 ? '1 mistake' : `${i} mistakes`}: ${c}"><span>${i === 5 ? '5+' : i}</span><span class="bar" style="width:${Math.max(8, Math.round((c / max) * 100))}%">${c}</span></div>`).join('');
+}
+$('#btn-stats').addEventListener('click', () => { const s = streak(); $('#st-played').textContent = s.played; $('#st-perfect').textContent = s.perfect; $('#st-streak').textContent = s.current; $('#st-best').textContent = s.best; distribution(); $('#dlg-stats').showModal(); });
 document.addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();

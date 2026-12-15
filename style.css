@@ -145,6 +145,11 @@ dialog h2 { margin-top: 0; }
 .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin-bottom: 12px; }
 .stats-grid b { display: block; font-size: 1.6rem; }
 .stats-grid span { font-size: .75rem; color: var(--ink-2); }
+.dist-h { font-size: .8rem; text-transform: uppercase; letter-spacing: .5px; margin: 4px 0 6px; color: var(--ink-2); }
+.dist { margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+.dist .row { display: grid; grid-template-columns: 2.2em 1fr; gap: 6px; align-items: center; margin: 3px 0; font-size: .85rem; }
+.dist .bar { background: var(--ink-2); color: var(--paper); min-width: 1.6em; text-align: right; padding: 1px 6px; border-radius: 2px; font-weight: 600; box-sizing: border-box; }
+.dist .row.now .bar { background: var(--sel); }
 
 @media (max-width: 420px) {
   :root { --cell: 50px; }

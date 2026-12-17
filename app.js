@@ -59,11 +59,33 @@ async function loadPuzzle(key) {
 function initGame() {
   G = book()[gameKey];
   if (!G) {
-    G = { judged: {}, order: [], mistakes: 0, wrong: {}, startedAt: Date.now(), finishedAt: null };
+    G = { judged: {}, order: [], mistakes: 0, wrong: {}, startedAt: Date.now(), finishedAt: null, activeMs: 0 };
     for (const i of P.revealed) G.judged[i] = true; // pre-audited (not counted in order)
     book()[gameKey] = G; save(store);
-  }
+  } else if (!G.finishedAt && G.activeMs == null) { G.activeMs = 0; save(store); } // in progress from before the active timer: count from now
+  clockRun();
 }
+
+// ---------- timer ----------
+// Like the NYT Mini, the clock only runs while the page is visible: a ledger opened in the morning and finished at lunch
+// shows the minutes spent on it, not the hours. G.activeMs is the saved total; runFrom is when the current visible stretch began.
+// Games finished before the active timer have no activeMs and keep their old wall-clock time (finishedAt − startedAt).
+let runFrom = null;
+function clockCommit() {
+  if (runFrom == null || !G || G.finishedAt || G.activeMs == null) { runFrom = null; return; }
+  const now = Date.now(); G.activeMs += Math.max(0, now - runFrom); runFrom = now;
+}
+function clockRun() { if (G && !G.finishedAt && G.activeMs != null && document.visibilityState === 'visible' && runFrom == null) runFrom = Date.now(); }
+// Leaving the page writes only this game's clock, into what is stored now: another tab may have played since this one
+// loaded, or the storage may have been cleared, and writing this tab's whole store back would undo that.
+function clockPause() {
+  if (runFrom == null) return;
+  clockCommit(); runFrom = null;
+  const fresh = load(), g = (inPack ? fresh.packGames : fresh.games)?.[gameKey];
+  if (g && !g.finishedAt && G.activeMs > (g.activeMs || 0)) { g.activeMs = G.activeMs; save(fresh); }
+}
+document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? clockRun() : clockPause()));
+window.addEventListener('pagehide', clockPause);
 
 // ---------- rendering ----------
 function render() {
@@ -197,7 +219,7 @@ function judge(forged) {
     // binary choice: a wrong answer reveals the truth, counted as a mistake
     G.judged[selected] = true; G.order.push({ i: selected, ok: false });
   }
-  save(store);
+  clockCommit(); save(store);
   maybeHint(selected);
   render();
 }
@@ -216,7 +238,7 @@ function emojiGrid() {
   for (let r = 0; r < n; r++) { for (let c = 0; c < n; c++) { const i = r * n + c; out += P.revealed.includes(i) ? '⬜' : G.wrong[i] ? '🟥' : (G.hints || []).some((h) => h.i === i) ? '🟨' : '🟩'; } out += '\n'; }
   return out.trimEnd();
 }
-function elapsed() { const ms = (G.finishedAt || Date.now()) - G.startedAt; const s = Math.max(1, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+function elapsed() { const ms = G.activeMs == null ? (G.finishedAt || Date.now()) - G.startedAt : G.activeMs + (runFrom != null && !G.finishedAt ? Date.now() - runFrom : 0); const s = Math.max(1, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
 // The link in the share text. Inside an embed (the itch.io iframe) location is a CDN address nobody can open,
 // so off the canonical host we share the canonical page instead (each build sets <link rel=canonical>).
 function shareUrl() {
@@ -233,7 +255,7 @@ function shareText() {
   return `${title} — ${G.mistakes === 0 ? UI.clean : UI.mistakes(G.mistakes)}${hints} · ${elapsed()}\n${emojiGrid()}\n${url}`;
 }
 function finish() {
-  if (!G.finishedAt) { G.finishedAt = Date.now(); save(store); }
+  if (!G.finishedAt) { clockCommit(); runFrom = null; G.finishedAt = Date.now(); save(store); }
   $('#done').classList.remove('hidden');
   $('#done-title').textContent = UI.doneTitle(G.mistakes);
   $('#share-grid').textContent = emojiGrid();

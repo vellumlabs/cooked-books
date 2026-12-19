@@ -53,8 +53,10 @@
     <div class="board-wrap">
       <div class="col-labels" id="col-labels"></div>
       <div class="row-labels" id="row-labels"></div>
-      <div class="board" id="board" role="grid"></div>
+      <div class="board" id="board" role="group" aria-describedby="board-keys"></div>
     </div>
+    <p id="board-keys" class="sr-only">Arrow keys move between entries. G marks genuine, F marks forged.</p>
+    <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   </section>
 
   <section class="panel" id="panel">

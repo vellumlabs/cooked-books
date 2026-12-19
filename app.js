@@ -110,7 +110,7 @@ function render() {
     board.innerHTML = '';
     for (let i = 0; i < N; i++) {
       const b = document.createElement('button');
-      b.className = 'cell'; b.dataset.i = i; b.setAttribute('role', 'gridcell');
+      b.className = 'cell'; b.dataset.i = i;
       b.innerHTML = `<span class="tag">${cellName(n, i)}</span><span class="amt">${P.cells[i].amount.toLocaleString('en-US')}</span><span class="stamp"></span>`;
       b.addEventListener('click', () => select(i));
       board.appendChild(b);
@@ -124,6 +124,7 @@ function render() {
     el.classList.toggle('selected', i === selected);
     el.classList.toggle('why', !!hintNow && hintNow.notes.includes(i));
     el.querySelector('.stamp').innerHTML = j ? `<span>${c.forged ? UI.stamp.bad : UI.stamp.good}</span>` : '';
+    el.tabIndex = i === Math.max(0, selected) ? 0 : -1; // one tab stop on the board (roving tabindex); arrows move it
     el.setAttribute('aria-label', `${cellName(n, i)}, ${UI.value(c.amount)}${j ? (c.forged ? ', ' + UI.aria.bad : ', ' + UI.aria.good) : ', ' + UI.aria.open}`);
     let dot = el.querySelector('.note-dot'); if (j && !dot) { dot = document.createElement('span'); dot.className = 'note-dot'; el.appendChild(dot); } if (!j && dot) dot.remove();
   }
@@ -222,14 +223,21 @@ function judge(forged) {
   clockCommit(); save(store);
   maybeHint(selected);
   render();
+  // screen readers: say the verdict and the note just opened (the board's colours and the shake are visual only)
+  const name = cellName(P.n, selected), real = c.forged ? UI.aria.bad : UI.aria.good;
+  let say = `${G.wrong[selected] ? `${UI.aria.wrong}: ${name} is ${real}` : `${name}: ${real}`}. “${c.clue.text}” ${c.forged ? UI.verdict.lie : UI.verdict.truth}.`;
+  if (G.finishedAt) say += ` ${UI.doneTitle(G.mistakes)}`;
+  $('#sr-live').textContent = say;
 }
 
 function moveSel(dr, dc) {
   const n = P.n;
-  if (selected < 0) { select(0); return; }
-  const r = Math.floor(selected / n) + dr, c = (selected % n) + dc;
-  if (r < 0 || r >= n || c < 0 || c >= n) return;
-  select(r * n + c);
+  if (selected < 0) select(0);
+  else {
+    const r = Math.floor(selected / n) + dr, c = (selected % n) + dc;
+    if (r >= 0 && r < n && c >= 0 && c < n) select(r * n + c);
+  }
+  $('#board').children[selected].focus(); // keyboard and screen-reader users follow the selection
 }
 
 // ---------- finish / share ----------

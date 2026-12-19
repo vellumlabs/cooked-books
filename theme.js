@@ -13,7 +13,7 @@ export const UI = {
   value: (v) => `$${v}`, // a cell's number as read aloud (aria-label)
   stamp: { bad: 'FORGED', good: 'OK' }, // printed on a judged cell
   status: { bad: 'FORGED', good: 'GENUINE', open: 'not audited' }, // selected cell panel
-  aria: { bad: 'forged', good: 'genuine', open: 'not audited' }, // cell aria-label suffix
+  aria: { bad: 'forged', good: 'genuine', open: 'not audited', wrong: 'Mistake' }, // cell aria-label suffix; wrong = spoken before a misjudged entry
   verdict: { lie: '— a lie', truth: '— true' },
   sealed: 'Note sealed until audited.',
   countHidden: 'The number of forgeries is not given in this ledger',

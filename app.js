@@ -125,7 +125,6 @@ function render() {
     el.classList.toggle('why', !!hintNow && hintNow.notes.includes(i));
     el.querySelector('.stamp').innerHTML = j ? `<span>${c.forged ? UI.stamp.bad : UI.stamp.good}</span>` : '';
     el.tabIndex = i === Math.max(0, selected) ? 0 : -1; // one tab stop on the board (roving tabindex); arrows move it
-    el.setAttribute('aria-label', `${cellName(n, i)}, ${UI.value(c.amount)}${j ? (c.forged ? ', ' + UI.aria.bad : ', ' + UI.aria.good) : ', ' + UI.aria.open}`);
     let dot = el.querySelector('.note-dot'); if (j && !dot) { dot = document.createElement('span'); dot.className = 'note-dot'; el.appendChild(dot); } if (!j && dot) dot.remove();
   }
   board.classList.toggle('finished', !!G.finishedAt || Object.keys(G.judged).length === N);
@@ -143,9 +142,24 @@ function highlightRefs(i) {
   board.children[i].classList.add('ref-self');
 }
 
+// what the outlines say in colour, said in words too: the blue outline (named in the open note) and the amber hint marks.
+// The selected audited entry is described by its note (#pc-note), so arrowing onto it reads the note without leaving the board.
+function labelCells() {
+  const board = $('#board'), n = P.n, by = selected >= 0 && G.judged[selected] ? cellName(n, selected) : '';
+  for (let i = 0; i < n * n; i++) {
+    const el = board.children[i], c = P.cells[i], j = G.judged[i];
+    let s = `${cellName(n, i)}, ${UI.value(c.amount)}, ${j ? (c.forged ? UI.aria.bad : UI.aria.good) : UI.aria.open}`;
+    if (by && el.classList.contains('ref')) s += ', ' + UI.aria.ref(by);
+    if (hintNow && hintNow.cell === i) s += ', ' + UI.aria.hintFor;
+    if (el.classList.contains('why')) s += ', ' + UI.aria.hintFrom;
+    el.setAttribute('aria-label', s);
+    if (i === selected && j) el.setAttribute('aria-describedby', 'pc-note'); else el.removeAttribute('aria-describedby');
+  }
+}
+
 function renderPanel() {
   const empty = $('#panel-empty'), pc = $('#panel-cell');
-  if (selected < 0) { empty.classList.remove('hidden'); pc.classList.add('hidden'); highlightRefs(-1); return; }
+  if (selected < 0) { empty.classList.remove('hidden'); pc.classList.add('hidden'); highlightRefs(-1); labelCells(); return; }
   empty.classList.add('hidden'); pc.classList.remove('hidden');
   const c = P.cells[selected]; const j = G.judged[selected];
   $('#pc-name').textContent = cellName(P.n, selected);
@@ -158,6 +172,7 @@ function renderPanel() {
   $('#pc-judge').classList.toggle('hidden', !!j);
   $('#pc-hint').classList.toggle('hidden', !(j && hintShown === selected));
   highlightRefs(selected);
+  labelCells();
 }
 
 function renderNotes() {

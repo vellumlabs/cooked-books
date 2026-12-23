@@ -104,8 +104,8 @@
   <p class="small">Progress and streaks are stored only in your browser. No account, no tracking, no ads.</p>
 </footer>
 
-<dialog id="dlg-help">
-  <h2>How to play</h2>
+<dialog id="dlg-help" aria-labelledby="dlg-help-h">
+  <h2 id="dlg-help-h" tabindex="-1">How to play</h2>
   <p>You are auditing a ledger. Some entries are <b class="red">forged</b>, the rest are <b class="green">genuine</b>. The number of forgeries is shown at the top (in some pack ledgers it is not given and shows as <b>?</b> — the notes alone are enough).</p>
   <p>Every entry carries a <b>note</b> written by whoever made it. <b>Genuine entries tell the truth. Forged entries lie</b> — their note is always false.</p>
   <p>A few entries have already been audited: you can read their notes. Use them to work out whether another entry must be genuine or forged, then <b>tap it and judge it</b>. If you are right, its note opens and gives you more to work with. If you are wrong, that counts as a mistake (the correct answer is revealed).</p>
@@ -118,8 +118,8 @@
   <form method="dialog"><button class="primary">Start auditing</button></form>
 </dialog>
 
-<dialog id="dlg-stats">
-  <h2>Statistics</h2>
+<dialog id="dlg-stats" aria-labelledby="dlg-stats-h">
+  <h2 id="dlg-stats-h" tabindex="-1">Statistics</h2>
   <div class="stats-grid">
     <div><b id="st-played">0</b><span>played</span></div>
     <div><b id="st-perfect">0</b><span>no mistakes</span></div>
@@ -132,10 +132,10 @@
   <form method="dialog"><button class="primary">Close</button></form>
 </dialog>
 
-<dialog id="dlg-packs">
-  <h2>Puzzle packs</h2>
+<dialog id="dlg-packs" aria-labelledby="dlg-packs-h">
+  <h2 id="dlg-packs-h" tabindex="-1">Puzzle packs</h2>
   <p class="small">A pack is a set of extra ledgers that never appear as daily puzzles. The daily ledger stays free. Load a pack file (<code>.json</code>) you downloaded; it is kept only in this browser.</p>
-  <p class="small">Pack ledgers have a <b>Hint</b> button (<kbd>H</kbd>): it points at an entry you can prove next and outlines the notes that prove it, without telling you the answer. Hints show in your result (🟨).</p>
+  <p class="small">Pack ledgers have a <b>Hint</b> button (<kbd>H</kbd>): it points at an entry you can prove next and puts a dotted frame on the notes that prove it, without telling you the answer. Hints show in your result (🟨).</p>
   <ul id="packs-list" class="packs-list"></ul>
   <p id="packs-none" class="small">No packs loaded yet.<span id="packs-soon"> The first pack is in the works.</span></p>
   <ul id="packs-shop" class="packs-list hidden" aria-label="Packs you can get"></ul>

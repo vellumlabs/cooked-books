@@ -183,7 +183,7 @@ function renderNotes() {
     const c = P.cells[i];
     const li = document.createElement('li');
     li.className = c.forged ? 'forged' : 'genuine'; if (i === selected) li.classList.add('active'); if (hintNow?.notes.includes(i)) li.classList.add('why');
-    li.innerHTML = `<span class="who">${cellName(P.n, i)}</span><span class="what">${c.clue.text}</span>`;
+    li.innerHTML = `<span class="who">${cellName(P.n, i)}</span><span class="what">${c.clue.text}</span><span class="sr-only"> ${c.forged ? UI.verdict.lie : UI.verdict.truth}</span>`; // the verdict in words: on screen it is only colour and a strike-through
     li.addEventListener('click', () => select(i));
     list.appendChild(li);
   }
@@ -219,7 +219,7 @@ function renderHint() {
   if (hintNow) {
     const who = hintNow.notes.map((j) => cellName(P.n, j));
     const from = who.length ? `the note${who.length > 1 ? 's' : ''} of ${who.length > 1 ? who.slice(0, -1).join(', ') + ' and ' + who.at(-1) : who[0]}` : '';
-    msg.innerHTML = `<b>${cellName(P.n, hintNow.cell)}</b> can be proven now from ${from}${from && hintNow.count ? ' and ' : ''}${hintNow.count ? UI.hintCount(P.K) : ''}.${who.length ? ` ${who.length > 1 ? 'Those notes are' : 'That note is'} marked in amber.` : ''}`;
+    msg.innerHTML = `<b>${cellName(P.n, hintNow.cell)}</b> can be proven now from ${from}${from && hintNow.count ? ' and ' : ''}${hintNow.count ? UI.hintCount(P.K) : ''}.${who.length ? ` ${who.length > 1 ? 'Those notes have' : 'That note has'} a dotted frame.` : ''}`;
   } else msg.textContent = used ? `Hints used: ${used}.` : UI.hintIntro;
 }
 
@@ -374,17 +374,21 @@ function renderPacks(msg = '') {
     const n = p.puzzles.length, solved = packSolved(id);
     let next = 1; while (next <= n && store.packGames?.[`${id}:${next}`]?.finishedAt) next++;
     const esc = escHtml(p.title || `Pack ${id}`);
+    const go = solved ? (next > n ? 'Replay' : 'Continue') : 'Start';
     const rule = p.puzzles.some((q) => q && q.hideCount) ? UI.packRule : '';
-    return `<li><b>${esc}</b> <span class="small">${solved} / ${n} solved${rule}</span> <a href="${packHref(id, next > n ? 1 : next)}">${solved ? (next > n ? 'Replay' : 'Continue') : 'Start'} →</a></li>`;
+    return `<li><b>${esc}</b> <span class="small">${solved} / ${n} solved${rule}</span> <a href="${packHref(id, next > n ? 1 : next)}" aria-label="${go} ${esc}">${go} →</a></li>`;
   }).join('');
   $('#packs-none').classList.toggle('hidden', ids.length > 0);
   const sale = SHOP.filter((x) => /^https:\/\//.test(x.url) && !ids.includes(x.id));
-  $('#packs-shop').innerHTML = sale.map((x) => `<li><b>${escHtml(x.title)}</b> <span class="small">${escHtml(x.blurb)}</span> <a href="${escHtml(x.url)}" target="_blank" rel="noopener">Get it →</a></li>`).join('');
+  $('#packs-shop').innerHTML = sale.map((x) => `<li><b>${escHtml(x.title)}</b> <span class="small">${escHtml(x.blurb)}</span> <a href="${escHtml(x.url)}" target="_blank" rel="noopener" aria-label="Get it: ${escHtml(x.title)}">Get it →</a></li>`).join('');
   $('#packs-shop').classList.toggle('hidden', !sale.length);
   $('#packs-soon').classList.toggle('hidden', SHOP.some((x) => /^https:\/\//.test(x.url)));
   $('#packs-msg').textContent = msg;
 }
-function openPacks(msg) { renderPacks(msg); $('#dlg-packs').showModal(); }
+// Start a dialog at its heading. showModal() alone focuses the first link, which on a small phone opened the rules scrolled
+// past their start. Done here, not with the autofocus attribute: browsers block that (with a console error) inside embeds.
+function openDialog(sel) { const d = $(sel); d.showModal(); d.querySelector('h2').focus({ preventScroll: true }); d.scrollTop = 0; }
+function openPacks(msg) { renderPacks(msg); openDialog('#dlg-packs'); }
 async function importPack(file) {
   let p = null;
   try { p = JSON.parse(await file.text()); } catch {}
@@ -406,7 +410,7 @@ $('#btn-copy').addEventListener('click', copy);
 $('#btn-hint').addEventListener('click', askHint);
 for (const el of document.querySelectorAll('.link-packs')) el.addEventListener('click', (e) => { e.preventDefault(); document.querySelector('dialog[open]')?.close(); openPacks(); });
 $('#pack-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) importPack(f); e.target.value = ''; });
-$('#btn-help').addEventListener('click', () => $('#dlg-help').showModal());
+$('#btn-help').addEventListener('click', () => openDialog('#dlg-help'));
 // Mistakes per solve (2026-12-15): Wordle's guess distribution, with mistakes as the "guesses". Daily and archive solves, not packs.
 // Buckets 0..4 and 5+; the bar of the daily ledger on screen (if solved) is highlighted.
 function distribution() {
@@ -418,7 +422,7 @@ function distribution() {
   const now = !inPack && G && G.finishedAt && store.games[dateKey] === G ? Math.min(5, G.mistakes | 0) : -1;
   el.innerHTML = counts.map((c, i) => `<div class="row${i === now ? ' now' : ''}" role="listitem" aria-label="${i === 5 ? '5 or more mistakes' : i === 1 ? '1 mistake' : `${i} mistakes`}: ${c}"><span>${i === 5 ? '5+' : i}</span><span class="bar" style="width:${Math.max(8, Math.round((c / max) * 100))}%">${c}</span></div>`).join('');
 }
-$('#btn-stats').addEventListener('click', () => { const s = streak(); $('#st-played').textContent = s.played; $('#st-perfect').textContent = s.perfect; $('#st-streak').textContent = s.current; $('#st-best').textContent = s.best; distribution(); $('#dlg-stats').showModal(); });
+$('#btn-stats').addEventListener('click', () => { const s = streak(); $('#st-played').textContent = s.played; $('#st-perfect').textContent = s.perfect; $('#st-streak').textContent = s.current; $('#st-best').textContent = s.best; distribution(); openDialog('#dlg-stats'); });
 document.addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();
@@ -457,7 +461,7 @@ for (const el of document.querySelectorAll('[data-ui-aria]')) el.setAttribute('a
   P = await loadPuzzle(dateKey);
   initGame();
   render();
-  if (!store.seenHelp) { store.seenHelp = true; save(store); $('#dlg-help').showModal(); }
+  if (!store.seenHelp) { store.seenHelp = true; save(store); openDialog('#dlg-help'); }
   else if (packMissing) openPacks(`${pack ? UI.packNoSuch(qPack, params.get('i')) : 'That pack isn\'t loaded on this device'}. Load its pack file below, or pick a loaded pack.`);
   // Offline: register the service worker (not when embedded, e.g. on itch.io) and keep the ledgers a week either side of today in its cache (one request a day once filled)
   if ('serviceWorker' in navigator && window.top === window) {

@@ -124,7 +124,7 @@ button.link { background: none; border: 0; padding: 2px 4px; text-decoration: un
 .notes { margin-top: 18px; }
 .notes h2 { font-size: 1rem; margin: 0 0 6px; color: var(--ink-2); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
 .notes ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.notes li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 6px 8px; border-left: 3px solid var(--line); background: var(--paper-2); border-radius: 0 var(--radius) var(--radius) 0; cursor: pointer; font-size: .95rem; }
+.notes li { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 6px 8px; border-left: 3px solid var(--line); background: var(--paper-2); border-radius: 0 var(--radius) var(--radius) 0; cursor: pointer; font-size: .95rem; }
 .notes li:hover, .notes li.active { border-left-color: var(--sel); }
 .notes li .who { font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: .85rem; }
 .notes li.forged .who { color: var(--red); } .notes li.genuine .who { color: var(--green); }
@@ -144,6 +144,7 @@ footer { max-width: 640px; margin: 0 auto; padding: 16px 16px 32px; font-size: .
 dialog { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius); max-width: 460px; width: calc(100% - 32px); padding: 18px 20px; }
 dialog::backdrop { background: rgba(0,0,0,.45); }
 dialog h2 { margin-top: 0; }
+dialog h2:focus { outline: none; } /* focus starts on the heading so a long dialog opens at its top, not at the first link */
 .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin-bottom: 12px; }
 .stats-grid b { display: block; font-size: 1.6rem; }
 .stats-grid span { font-size: .75rem; color: var(--ink-2); }
@@ -171,7 +172,7 @@ dialog h2 { margin-top: 0; }
 
 /* pack hints (2026-10-21): the notes that prove the hinted entry get an amber dotted frame, in the ledger and the notes list */
 .cell.why::before { content: ""; position: absolute; inset: 1px; border: 2px dotted var(--hint); border-radius: calc(var(--radius) - 1px); pointer-events: none; }
-.notes li.why { border-left-color: var(--hint); }
+.notes li.why { border-left: 3px dotted var(--hint); }
 .hint-row { display: flex; gap: 10px; align-items: baseline; margin-top: 8px; font-size: .88rem; color: var(--ink-2); }
 .hint-row button { flex-shrink: 0; padding: 4px 10px; border-color: var(--hint); }
 .hint-row b { color: var(--ink); font-family: ui-monospace, Menlo, monospace; }

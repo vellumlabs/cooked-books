@@ -387,7 +387,7 @@ function renderPacks(msg = '') {
 }
 // Start a dialog at its heading. showModal() alone focuses the first link, which on a small phone opened the rules scrolled
 // past their start. Done here, not with the autofocus attribute: browsers block that (with a console error) inside embeds.
-function openDialog(sel) { const d = $(sel); d.showModal(); d.querySelector('h2').focus({ preventScroll: true }); d.scrollTop = 0; }
+function openDialog(sel) { const d = $(sel); for (const x of d.querySelectorAll('details')) x.open = false; d.showModal(); d.querySelector('h2').focus({ preventScroll: true }); d.scrollTop = 0; }
 function openPacks(msg) { renderPacks(msg); openDialog('#dlg-packs'); }
 async function importPack(file) {
   let p = null;

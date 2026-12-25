@@ -106,14 +106,22 @@
 
 <dialog id="dlg-help" aria-labelledby="dlg-help-h">
   <h2 id="dlg-help-h" tabindex="-1">How to play</h2>
-  <p>You are auditing a ledger. Some entries are <b class="red">forged</b>, the rest are <b class="green">genuine</b>. The number of forgeries is shown at the top (in some pack ledgers it is not given and shows as <b>?</b> — the notes alone are enough).</p>
-  <p>Every entry carries a <b>note</b> written by whoever made it. <b>Genuine entries tell the truth. Forged entries lie</b> — their note is always false.</p>
-  <p>A few entries have already been audited: you can read their notes. Use them to work out whether another entry must be genuine or forged, then <b>tap it and judge it</b>. If you are right, its note opens and gives you more to work with. If you are wrong, that counts as a mistake (the correct answer is revealed).</p>
-  <p>There is never any guessing needed: at every moment at least one entry can be proven. Tap an audited entry and the entries its note talks about are outlined in blue. Keyboard: arrows to move, <kbd>G</kbd> genuine, <kbd>F</kbd> forged, <kbd>[</kbd> <kbd>]</kbd> previous / next day.</p>
-  <p class="small">Missed a day? Use ‹ › next to the date to play earlier ledgers, or pick one from the <a id="help-archive" href="archive/">archive</a>. Archive ledgers count in your statistics but not in your streak.</p>
-  <p class="small">The clock only runs while this page is on screen: switch away and it pauses.</p>
-  <p class="small">Add this page to your home screen to keep it one tap away. Once opened, it also works offline.</p>
-  <p class="small">“This row”, “this column”, “above”, “below” refer to the note's own entry. Rows are numbered 1–6, columns A–F. Corners are the four corner entries of the ledger.</p>
+  <ol class="rules">
+    <li>Some entries are <b class="red">forged</b>, the rest <b class="green">genuine</b>. Find every forgery; the count is at the top.</li>
+    <li><b>Genuine entries tell the truth. Forged entries lie.</b> If a forged note says “the entry above is genuine”, the entry above is forged.</li>
+    <li>Start from the notes already open. <b>Tap an entry and judge it</b>: its note opens too. A wrong call counts as a mistake.</li>
+    <li>Never guess: at least one entry can always be proven.</li>
+  </ol>
+  <details>
+    <summary>Words in notes, keys, archive</summary>
+    <p>“This row”, “this column”, “above”, “below” refer to the note's own entry. Rows are numbered 1–6, columns A–F. Corners are the four corner entries of the ledger.</p>
+    <p>Tap an audited entry and the entries its note talks about are outlined in blue. A wrong call also reveals the correct answer.</p>
+    <p>Keyboard: arrows to move, <kbd>G</kbd> genuine, <kbd>F</kbd> forged, <kbd>[</kbd> <kbd>]</kbd> previous / next day.</p>
+    <p>Missed a day? Use ‹ › next to the date to play earlier ledgers, or pick one from the <a id="help-archive" href="archive/">archive</a>. Archive ledgers count in your statistics but not in your streak.</p>
+    <p>In some pack ledgers the number of forgeries is not given and shows as <b>?</b> — the notes alone are enough.</p>
+    <p>The clock only runs while this page is on screen: switch away and it pauses.</p>
+    <p>Add this page to your home screen to keep it one tap away. Once opened, it also works offline.</p>
+  </details>
   <p class="small"><a id="help-howto" href="how-to-play/">Full rules and a worked example →</a></p>
   <form method="dialog"><button class="primary">Start auditing</button></form>
 </dialog>

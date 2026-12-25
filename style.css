@@ -177,3 +177,8 @@ dialog h2:focus { outline: none; } /* focus starts on the heading so a long dial
 .hint-row button { flex-shrink: 0; padding: 4px 10px; border-color: var(--hint); }
 .hint-row b { color: var(--ink); font-family: ui-monospace, Menlo, monospace; }
 .noscript { padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+/* how to play (2026-12-25): four rules fit one phone screen, the rest is folded */
+#dlg-help .rules { margin: 0 0 10px; padding-left: 20px; } #dlg-help .rules li { margin-bottom: 7px; line-height: 1.4; }
+#dlg-help details { margin: 0 0 10px; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); font-size: .85em; }
+#dlg-help summary { padding: 7px 0; cursor: pointer; } #dlg-help details p { margin: 0 0 8px; color: var(--ink-2); }
+@media (max-width: 340px), (max-height: 600px) { #dlg-help { padding: 12px 16px; } #dlg-help h2 { margin-bottom: 8px; } #dlg-help .rules { font-size: .94rem; } #dlg-help .rules li { margin-bottom: 5px; line-height: 1.35; } #dlg-help p.small { margin: 0 0 8px; } }
